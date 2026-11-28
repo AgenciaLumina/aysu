@@ -11,8 +11,8 @@ const footerLinks = {
         { href: '/eventos', label: 'Faça seu Evento' },
     ],
     legal: [
-        { href: '/politicas/termos', label: 'Termos de Uso' },
-        { href: '/politicas/privacidade', label: 'Privacidade' },
+        { href: '/politicas/termos', label: 'Pedido de orçamento' },
+        { href: '/politicas/privacidade', label: 'Privacidade no formulário' },
         { href: '/politicas/cancelamento', label: 'Cancelamento' },
     ],
 }

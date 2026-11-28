@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import {
     Calendar, Users, MapPin, Phone, Mail,
     Sparkles, Wine, UtensilsCrossed, Camera, Music,
@@ -14,6 +15,7 @@ import { Input } from '@/components/ui/Input'
 import { formatCurrency } from '@/lib/utils'
 import { DEFAULT_SITE_CONTENT, parseSiteContentConfig } from '@/lib/site-content'
 import toast from 'react-hot-toast'
+import { eventQuoteDateError, eventQuoteToday } from '@/lib/event-quote-date'
 
 const contentIconMap = {
     calendar: Calendar,
@@ -39,6 +41,7 @@ export default function EventosPage() {
         message: '',
     })
     const [submitting, setSubmitting] = useState(false)
+    const [today, setToday] = useState('')
     const eventsContent = siteContent.events
 
     useEffect(() => {
@@ -62,11 +65,17 @@ export default function EventosPage() {
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target
+        if (name === 'eventDate') setToday(eventQuoteToday())
         setFormData(prev => ({ ...prev, [name]: value }))
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
+        const dateError = eventQuoteDateError(formData.eventDate)
+        if (dateError) {
+            toast.error(dateError)
+            return
+        }
         setSubmitting(true)
 
         try {
@@ -453,8 +462,13 @@ export default function EventosPage() {
 
                         <div className="grid md:grid-cols-2 gap-4 mb-4">
                             <Input
-                                label="Data prevista"
+                                label="Data pretendida (opcional)"
                                 type="date"
+                                min={today || undefined}
+                                onFocus={() => setToday(eventQuoteToday())}
+                                hint={today && formData.eventDate === today
+                                    ? 'Você selecionou hoje. Confira a data antes de enviar.'
+                                    : 'Se ainda não definiu a data, deixe em branco.'}
                                 name="eventDate"
                                 value={formData.eventDate}
                                 onChange={handleInputChange}
@@ -480,6 +494,11 @@ export default function EventosPage() {
                                 placeholder="Conte-nos mais sobre o seu evento..."
                             />
                         </div>
+
+                        <p className="mb-4 text-sm text-[#5b4d46]">
+                            Usaremos seus dados para responder ao pedido de orçamento.{' '}
+                            <Link href="/politicas/privacidade" className="font-medium underline">Veja o aviso de privacidade</Link>.
+                        </p>
 
                         <Button type="submit" className="w-full" size="lg" isLoading={submitting}>
                             Enviar Solicitação

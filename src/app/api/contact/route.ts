@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import type { ApiResponse } from '@/lib/types'
+import { eventQuoteDateError } from '@/lib/event-quote-date'
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails'
 const DEFAULT_TO_EMAILS = ['Aysubeachlounge@gmail.com', 'agencialuminabrasil@gmail.com']
@@ -138,6 +139,13 @@ export async function POST(request: NextRequest) {
                 { success: false, error: 'Tipo de evento é obrigatório' },
                 { status: 400 }
             )
+        }
+
+        if (payload.source === 'event_quote') {
+            const dateError = eventQuoteDateError(body.eventDate)
+            if (dateError) {
+                return NextResponse.json<ApiResponse>({ success: false, error: dateError }, { status: 400 })
+            }
         }
 
         const { html, text } = buildEmailContent(payload)
