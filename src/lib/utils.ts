@@ -127,6 +127,8 @@ export function formatCPF(cpf: string): string {
     return cleaned.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4')
 }
 
+export const PHONE_WITH_AREA_CODE = /^(?:\([1-9]\d\) ?|[1-9]\d ?)\d{4,5}-?\d{4}$/
+
 /**
  * Formata telefone para exibição
  */

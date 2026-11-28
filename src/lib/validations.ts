@@ -1,4 +1,5 @@
 import { commercialConditionsSchema } from './reservation-commercial'
+import { PHONE_WITH_AREA_CODE } from './utils'
 // AISSU Beach Lounge - Validações Zod
 // Schemas de validação para todas as APIs
 
@@ -93,7 +94,9 @@ export const createReservationSchema = z.object({
     cabinId: z.string().min(1, 'Cabin ID or Slug is required'),
     customerName: z.string().min(2, 'Nome deve ter no mínimo 2 caracteres'),
     customerEmail: z.string().email('Email inválido'),
-    customerPhone: z.string().min(14, 'Telefone/WhatsApp inválido (use (11) 99999-9999)').optional().or(z.literal('')),
+    customerPhone: z.string({ error: 'Informe o telefone/WhatsApp com DDD.' })
+        .trim()
+        .regex(PHONE_WITH_AREA_CODE, 'Informe um telefone/WhatsApp com DDD (ex.: (11) 99999-9999).'),
     customerDocument: z.string().optional(),
     notes: z.string().optional(), // Added this line as per instruction
     checkIn: z.string().or(z.date()),

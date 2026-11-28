@@ -98,7 +98,7 @@ export async function createBooking(data: z.infer<typeof createReservationSchema
         if (data.requestId) {
             const previous = await tx.reservation.findUnique({ where: { requestId: data.requestId }, include: { cabin: true } })
             if (previous) {
-                if (previous.customerEmail !== data.customerEmail.toLowerCase() || previous.customerName !== data.customerName || previous.customerPhone !== (data.customerPhone ?? '') || previous.participantCount !== data.participantCount || dateKeyInSaoPaulo(previous.checkIn) !== date || !cabinMatchesSpace(previous.cabin, spaceKey)) throw new BookingError('Esta solicitação já foi usada para outra reserva.', 409)
+                if (previous.customerEmail !== data.customerEmail.toLowerCase() || previous.customerName !== data.customerName || previous.customerPhone !== data.customerPhone || previous.participantCount !== data.participantCount || dateKeyInSaoPaulo(previous.checkIn) !== date || !cabinMatchesSpace(previous.cabin, spaceKey)) throw new BookingError('Esta solicitação já foi usada para outra reserva.', 409)
                 return previous
             }
         }
@@ -110,7 +110,7 @@ export async function createBooking(data: z.infer<typeof createReservationSchema
         if (spaceKey !== 'day-use-praia' && !unit) throw new BookingError('Não há unidade disponível para esta data.', 409)
         const fields = {
             cabinId: unit?.cabinId ?? cabins[0].id, unitNumber: unit?.unitNumber, userId,
-            customerName: data.customerName, customerEmail: data.customerEmail.toLowerCase(), customerPhone: data.customerPhone ?? '', customerDocument: data.customerDocument,
+            customerName: data.customerName, customerEmail: data.customerEmail.toLowerCase(), customerPhone: data.customerPhone, customerDocument: data.customerDocument,
             checkIn, checkOut, hoursBooked: 8, totalPrice: quote.totalPrice, consumptionCredit: quote.consumptionCredit,
             participantCount: data.participantCount, bookingConditions: { ...quote, policyAcceptedAt: data.policyAccepted ? new Date().toISOString() : null } as unknown as Prisma.InputJsonValue,
             requestId: data.requestId, receiptToken: randomUUID(), source: data.source, notes: data.notes, status: ReservationStatus.PENDING,

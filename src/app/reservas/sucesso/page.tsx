@@ -1,8 +1,9 @@
 // Etapa 2: pagamento de uma reserva já registrada e com disponibilidade bloqueada.
 import Link from 'next/link'
-import { CheckCircle, Calendar, Mail, Waves } from 'lucide-react'
+import { CheckCircle, Calendar, Waves } from 'lucide-react'
 import { QuoteSummary } from '@/components/reservas/CommercialConditions'
 import { PixPayment } from '@/components/reservas/PixPayment'
+import { ReservationWhatsAppLink } from '@/components/reservas/ReservationWhatsAppLink'
 import type { BookingQuote } from '@/lib/reservation-commercial'
 import { getReservationReceipt, canPayReservation } from '@/lib/reservation-receipt'
 import { formatCurrency, formatDateUTC } from '@/lib/utils'
@@ -18,8 +19,22 @@ export default async function ReservaSucessoPage({ searchParams }: { searchParam
     const quote = receipt?.bookingConditions as unknown as BookingQuote | null
     const canPay = canPayReservation(receipt)
     const closed = receipt && ['CANCELLED', 'NO_SHOW', 'COMPLETED'].includes(receipt.status)
-    const message = receipt && quote ? `Olá! Quero enviar o comprovante da reserva ${receipt.id}.\nEspaço: ${quote.spaceName}\nData: ${formatDateUTC(receipt.checkIn)}\nParticipantes: ${receipt.participantCount}\nTotal: ${formatCurrency(Number(receipt.totalPrice))}` : ''
-    const whatsappUrl = message ? `https://wa.me/5512982896301?text=${encodeURIComponent(message)}` : 'https://wa.me/5512982896301'
+    const summary = receipt && quote ? {
+        ...quote,
+        totalPrice: Number(receipt.totalPrice),
+        consumptionCredit: Number(receipt.consumptionCredit),
+    } : null
+    const proof = canPay && receipt && summary ? {
+        id: receipt.id,
+        summary: [
+            `*Espaço:* ${summary.spaceName}`,
+            `*Data:* ${formatDateUTC(receipt.checkIn)}`,
+            `*Participantes:* ${receipt.participantCount}`,
+            `*Total:* ${formatCurrency(summary.totalPrice)}`,
+            `*Crédito de consumação:* ${formatCurrency(summary.consumptionCredit)}`,
+            `*Parcela sem consumação:* ${formatCurrency(summary.nonConsumableAmount)}`,
+        ].join('\n'),
+    } : null
 
     return (
         <div className="min-h-screen bg-[#fdfbf8] flex items-center justify-center">
@@ -32,15 +47,13 @@ export default async function ReservaSucessoPage({ searchParams }: { searchParam
                             : receipt.status === 'PENDING' ? 'O prazo desta reserva terminou. Consulte a equipe antes de fazer um pagamento.'
                                 : 'Confira a situação e as condições registradas abaixo. Em caso de dúvida, fale com a equipe do Aysú.'}
                 </p>
-                {receipt && quote && <section aria-label="Resumo da reserva" className="mb-6 rounded-xl border border-[#e0d5c7] bg-white p-6 text-left">
-                    <h2 className="!text-lg font-semibold mb-2">{quote.spaceName} · {formatDateUTC(receipt.checkIn)}</h2>
+                {receipt && summary && <section aria-label="Resumo da reserva" className="mb-6 rounded-xl border border-[#e0d5c7] bg-white p-6 text-left">
+                    <h2 className="!text-lg font-semibold mb-2">{summary.spaceName} · {formatDateUTC(receipt.checkIn)}</h2>
                     <p className="mb-4 text-sm text-[#8a5c3f]">Situação: {getReservationStatusLabel(receipt.status)}</p>
-                    <QuoteSummary quote={{ ...quote, totalPrice: Number(receipt.totalPrice), consumptionCredit: Number(receipt.consumptionCredit) }} />
+                    <QuoteSummary quote={summary} />
                 </section>}
                 {canPay && <PixPayment />}
-                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="mb-6 flex min-h-12 items-center justify-center gap-3 rounded-lg bg-[#17693c] px-4 py-3 font-semibold !text-white transition-colors hover:bg-[#12522f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#17693c]">
-                    <Mail className="h-5 w-5 shrink-0" /><span>{canPay ? 'Enviar comprovante no WhatsApp' : 'Falar com a equipe no WhatsApp'}</span>
-                </a>
+                <ReservationWhatsAppLink proof={proof} />
                 <div className="flex flex-col gap-3">
                     <Link href="/"><Button className="w-full" size="lg"><Waves className="h-5 w-5" />Voltar ao início</Button></Link>
                     <Link href="/reservas"><Button variant="secondary" className="w-full" size="lg"><Calendar className="h-5 w-5" />Nova reserva</Button></Link>

@@ -15,17 +15,17 @@ import { Textarea } from '@/components/ui/Textarea'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Spinner } from '@/components/ui/Spinner'
 import { CancellationPolicyCheckbox, CancellationPolicyModal } from '@/components/reservas/CancellationPolicy'
-import { formatDateUTC } from '@/lib/utils'
+import { formatDateUTC, PHONE_WITH_AREA_CODE } from '@/lib/utils'
 import { useBookingQuote } from '@/hooks/useBookingQuote'
 import { QuoteSummary } from '@/components/reservas/CommercialConditions'
+import { rememberReservationName } from '@/components/reservas/ReservationWhatsAppLink'
 import toast from 'react-hot-toast'
 
 const maskPhone = (value: string) => {
-    return value
-        .replace(/\D/g, '')
+    const digits = value.trim().replace(/^\+55\s*/, '').replace(/\D/g, '')
+    return digits
         .replace(/^(\d{2})(\d)/g, '($1) $2')
         .replace(/(\d)(\d{4})$/, '$1-$2')
-        .slice(0, 15)
 }
 
 const maskCPF = (value: string) => {
@@ -142,6 +142,7 @@ function CheckoutContent() {
             }
 
             // Payment is only displayed by the next page after the server commits the hold.
+            rememberReservationName(reservationData.data.id, formData.customerName)
             router.replace(`/reservas/sucesso?token=${encodeURIComponent(reservationData.data.receiptToken)}`)
             toast.success('Reserva registrada. Agora você pode fazer o Pix e enviar o comprovante.')
 
@@ -217,11 +218,16 @@ function CheckoutContent() {
                                         required
                                     />
                                     <Input
-                                        label="Telefone/WhatsApp (Opcional)"
+                                        label="Telefone/WhatsApp *"
                                         name="customerPhone"
+                                        type="tel"
+                                        autoComplete="tel-national"
                                         value={formData.customerPhone}
                                         onChange={handleInputChange}
                                         placeholder="(11) 99999-9999"
+                                        pattern={PHONE_WITH_AREA_CODE.source}
+                                        title="Informe o DDD e o telefone, com 10 ou 11 dígitos."
+                                        required
                                     />
                                     <div className="md:col-span-2">
                                         <Textarea
