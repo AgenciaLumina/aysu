@@ -557,6 +557,7 @@ function ReservasPageContent() {
                 return new Date(year, month, 1)
             })
 
+            setSelectionNotice(null)
             setSelectedSpace(null)
         })
 
@@ -783,8 +784,11 @@ function ReservasPageContent() {
             scrollRetryTimeoutRef.current = null
         }
 
-        setAvailabilityCounts({})
-        setSelectedDate(date)
+        if (!selectedDate || toLocalISODate(selectedDate) !== dateKey) {
+            setAvailabilityCounts({})
+            setSelectionNotice(null)
+            setSelectedDate(date)
+        }
         window.requestAnimationFrame(() => scrollToDateDetails())
     }
 
